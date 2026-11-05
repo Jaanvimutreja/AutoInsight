@@ -1,4 +1,4 @@
-import os
+import streamlit as st
 
 
 class ConfigurationError(Exception):
@@ -8,16 +8,22 @@ class ConfigurationError(Exception):
 
 def get_groq_api_key() -> str:
     """
-    Retrieve the Groq API key from the runtime environment.
+    Retrieve the Groq API key from Streamlit secrets.
 
     The key is never stored in source code.
     """
 
-    api_key = os.getenv("GROQ_API_KEY")
+    try:
+        api_key = st.secrets["GROQ_API_KEY"]
 
-    if not api_key:
+    except (KeyError, FileNotFoundError):
         raise ConfigurationError(
             "GROQ_API_KEY is not configured."
         )
 
-    return api_key
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise ConfigurationError(
+            "GROQ_API_KEY is empty."
+        )
+
+    return api_key.strip()
